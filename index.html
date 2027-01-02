@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-shared>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-BtWea1ZttndvDc8i/rqr7ozNFIO821c0wR8qiAoOxnA='; base-uri 'none'; form-action 'none'">
+<title>Five Strategies</title>
+<style>
+/* One idea carries the design: the gap between a price and its sell line. Blue is the price, amber is the sale. Green and red mean only gain and loss. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f9,#0d121c);--pane:light-dark(#fff,#161d2a);--sunk:light-dark(#eaeef5,#1f2838);--ink:light-dark(#141b2b,#f0f3f9);--soft:light-dark(#556077,#9ba7bd);--line:light-dark(#dbe1eb,#273145);
+--price:light-dark(#2255d4,#83a7ff);--gap:light-dark(#2255d41c,#83a7ff24);--sale:light-dark(#a65300,#ffb866);--sale-wash:light-dark(#fdefdd,#38291a);
+--up:light-dark(#0a7156,#56cda6);--down:light-dark(#b3264d,#ff8ea8);--btn:#2255d4;
+--round:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ol{margin:0;padding:0}ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:3px solid var(--price);outline-offset:3px;border-radius:6px}
+.soft{color:var(--soft)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}.r{text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}.sale{color:var(--sale);font-weight:600}
+
+
+.app{max-width:1140px;margin:auto;padding:20px 28px 72px}
+.top{display:flex;align-items:center;gap:28px;min-height:48px}
+.brand{font:650 17px/1 var(--round)}
+nav{display:flex;gap:4px}
+nav button{position:relative;padding:11px 13px;color:var(--soft);font-weight:500}
+nav button:hover{color:var(--ink)}
+nav button[aria-current]{color:var(--ink);font-weight:600}
+nav button[aria-current]::after{content:"";position:absolute;inset:auto 13px 4px;height:3px;border-radius:2px;background:var(--price)}
+nav svg{display:none}
+.gear{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--soft)}.gear:hover,.gear[aria-current]{background:var(--sunk);color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 448px;gap:56px;margin-top:36px;align-items:start}
+.cols.one{grid-template-columns:minmax(0,680px)}
+h1{font:700 clamp(34px,4.4vw,50px)/1.04 var(--round);letter-spacing:-.025em;text-wrap:balance}
+h1+p{margin-top:12px;font-size:17px;color:var(--soft);max-width:46ch}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:44px 0 6px;min-height:40px}
+h2{font:650 21px/1.2 var(--round)}
+
+/* What happens next, on one line */
+.next{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;border-top:2px solid var(--line)}
+.next li{position:relative;padding:14px 12px 0 0;color:var(--soft);font-size:14px}
+.next li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--soft)}
+.next b{display:block;color:var(--ink);font:650 17px/1.3 var(--round)}
+.next .on::before{background:var(--price);border-color:var(--price);box-shadow:0 0 0 5px var(--gap)}
+
+/* Things to do */
+.job{background:var(--pane);border-radius:22px;padding:22px 22px 20px;margin-top:14px}
+.next+.job,.next+.done{margin-top:32px}
+.job .h{display:flex;justify-content:space-between;gap:16px}
+.job .verb{font:700 29px/1.1 var(--round);letter-spacing:-.015em}
+.job .last{font:650 20px/1.3 var(--round)}
+.job .wide{display:block;width:100%;margin:16px 0}
+.job .wide svg{display:block;width:100%;height:84px;overflow:visible}
+.job footer{display:flex;gap:10px;margin-top:18px}
+.btn{background:var(--btn);color:#fff;border-radius:14px;padding:13px 20px;font-weight:600;min-height:48px;text-align:center}
+.btn:hover{background:#1a47b6}.btn.alt{background:var(--sunk);color:var(--ink)}.btn.alt:hover{background:var(--line)}
+.done{display:flex;align-items:center;gap:14px;padding:15px 20px;border-radius:22px;border:1.5px solid var(--line);margin-top:14px}
+.done svg{flex:none}.done .undo{margin-left:auto}
+.link{color:var(--price);font-weight:600;min-height:44px;padding:0 4px}
+.new{animation:settle .35s ease-out}@keyframes settle{from{scale:.97;opacity:0}}
+
+/* Rows: name, the gap, what it takes */
+.row{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px;gap:18px;width:100%;padding:13px 0;border-top:1px solid var(--line);align-items:center}
+.row b{font:650 18px/1.25 var(--round)}.row .r b{font-weight:600}
+.row svg{display:block;width:104px;height:36px;overflow:visible}
+button.row:hover{background:linear-gradient(90deg,transparent,var(--sunk) 8% 92%,transparent)}
+.row[aria-pressed=true]>:first-child b{color:var(--price)}
+.seg{display:flex;background:var(--sunk);border-radius:11px;padding:3px}
+.seg button{white-space:nowrap;padding:7px 13px;border-radius:9px;font-size:14px;font-weight:500;color:var(--soft);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--pane);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0003}
+
+/* Detail: beside the list on a computer, a sheet on a phone */
+aside{position:sticky;top:20px;background:var(--pane);border-radius:26px;padding:26px;max-height:calc(100vh - 40px);overflow:auto}
+.dh{display:flex;justify-content:space-between;gap:14px}
+.dh h2{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.dh .now{font:700 25px/1.1 var(--round)}
+.chart{margin:16px 0 4px;touch-action:pan-y;cursor:crosshair;border-radius:8px}
+.chart svg{display:block;overflow:visible}
+.chart text{font:600 13px var(--round);fill:var(--soft)}
+.gapfill{animation:fade .5s ease-out}@keyframes fade{from{opacity:0}}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.key span{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:14px;color:var(--soft)}
+.say{font-size:17px;line-height:1.45;margin-top:20px;text-wrap:pretty}
+.say.now{background:var(--sale-wash);border-radius:16px;padding:15px 17px}
+dl{display:grid;grid-template-columns:auto 1fr;margin-top:18px}dt,dd{padding:10px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+aside .btn,.sheet .btn{width:100%;margin-top:20px}
+aside h3,.sheet h3{font:650 18px/1.2 var(--round);margin:26px 0 4px}
+aside .row,.sheet .row{grid-template-columns:minmax(0,1fr) 84px 92px;gap:12px}aside .row svg,.sheet .row svg{width:84px}
+
+/* My stocks */
+.own{grid-template-columns:minmax(0,1fr) 150px 96px}.own svg{width:150px;height:44px}
+.gain{margin-top:22px}
+
+/* Strategies */
+.st{display:grid;grid-template-columns:minmax(0,1fr) 132px 78px 52px;gap:18px;align-items:center;border-top:1px solid var(--line);padding:16px 0}
+.st .open b{font:650 19px/1.25 var(--round)}.st .open:hover b,.st[data-on=true] .open b{color:var(--price)}
+.st svg{display:block;width:132px;height:44px}.st .avg{font:700 20px/1.2 var(--round);text-align:right}
+.st.off svg,.st.off .avg{opacity:.4}
+.sw{appearance:none;width:50px;height:30px;border-radius:99px;background:var(--soft);margin:0;position:relative;cursor:pointer;transition:background .15s;flex:none}
+.sw::after{content:"";position:absolute;inset:3px auto 3px 3px;width:24px;border-radius:50%;background:#fff;transition:translate .15s}
+.sw:checked{background:var(--btn)}.sw:checked::after{translate:20px}
+.big svg{display:block;width:100%;height:auto;margin-top:18px;overflow:visible}.big text{font:500 13px system-ui;fill:var(--soft)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.trio b{display:block;font:700 23px/1.2 var(--round)}
+
+/* Folded lists */
+details{border-top:1px solid var(--line);margin-top:18px}details+details{margin-top:0}
+summary{padding:14px 0;cursor:pointer;font-weight:600;min-height:48px}
+details ul{margin:0 0 14px;padding-left:20px}details li{margin:6px 0}details p{margin-bottom:12px}
+.note{background:var(--sale-wash);border-radius:14px;padding:13px 17px;margin-top:14px}
+
+/* Settings */
+.set{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line);min-height:76px}
+.set b{font-weight:600}
+input:not(.sw),select{font:500 17px system-ui;color:var(--ink);background:var(--sunk);border:1.5px solid transparent;border-radius:12px;min-height:50px;padding:10px 14px;width:100%;font-variant-numeric:tabular-nums}
+input:not(.sw):focus{border-color:var(--price);outline:0}
+.set input:not(.sw){width:126px;text-align:right}
+
+dialog{border:0;padding:0;background:var(--pane);color:var(--ink);width:min(448px,100vw);border-radius:26px;max-width:none}
+dialog::backdrop{background:#070a11b3}
+.sheet{padding:24px 26px 28px}.sheet .bar{display:flex;justify-content:flex-end;margin:-10px -8px 0 0}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--soft)}.x:hover{background:var(--sunk)}
+label.f{display:block;margin-top:16px;font-size:14px;color:var(--soft)}label.f input,label.f select{margin-top:6px}
+.result{min-height:52px;margin-top:16px;font-size:17px}
+#toast{position:fixed;z-index:9;left:50%;bottom:28px;translate:-50%;display:flex;gap:16px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:14px;min-height:50px;max-width:92vw;width:max-content;font-weight:500}
+#toast[hidden]{display:none}#toast button{font-weight:700;padding:8px 10px;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:920px){
+.app{padding:8px 20px calc(116px + env(safe-area-inset-bottom))}
+.cols,.cols.one{grid-template-columns:minmax(0,1fr);margin-top:14px}aside{display:none}
+nav{position:fixed;z-index:4;inset:auto 0 0;background:var(--pane);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:grid;justify-items:center;gap:3px;font-size:13px;padding:7px 4px}
+nav button[aria-current]{color:var(--price)}nav button[aria-current]::after{content:none}nav svg{display:block;width:25px;height:25px}
+h1{font-size:36px}.sec{margin-top:38px}
+.row{grid-template-columns:minmax(0,1fr) 92px 84px;gap:12px}.row svg{width:92px}
+.own{grid-template-columns:minmax(0,1fr) 104px 74px}.own svg{width:104px}
+.st{grid-template-columns:minmax(0,1fr) 74px 52px;gap:6px 14px}.st .mini{display:none}
+.job{padding:20px 18px 18px}.job footer .btn{flex:1;padding-inline:10px}
+dialog{width:100vw;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:94dvh}
+dialog[open]{animation:rise .28s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{translate:0 100%}}
+.sheet{padding:18px 20px calc(24px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation:none!important;transition:none!important}}
+label.f[hidden]{display:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.sheet details{margin-top:18px}.text{color:var(--soft);text-decoration:underline;text-underline-offset:3px;min-height:44px;font-size:14px}
+.st.view{grid-template-columns:minmax(0,1fr) 132px 78px 52px}.trade{grid-template-columns:minmax(0,1fr) auto auto}.trade .mid{font-size:14px;color:var(--soft)}
+aside .trade,.sheet .trade{grid-template-columns:70px minmax(0,1fr) auto}
+.job .plain{margin-top:12px}.act{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row.wait{grid-template-columns:minmax(0,1fr) auto;gap:18px}
+
+[hidden]{display:none!important}
+#gate{min-height:100dvh;display:grid;place-content:center;padding:24px}
+#gate form{width:min(400px,88vw);background:var(--pane);border-radius:26px;padding:28px}#gate h1{font-size:34px}
+#gate label{display:block;margin:22px 0 6px;color:var(--soft);font-size:14px}#gate .btn{width:100%;margin-top:14px}#gate .btn:disabled{opacity:.6}
+#say{min-height:24px;margin-top:14px;font-weight:600;color:var(--down)}
+</style>
+</head>
+<body>
+<div id="gate" hidden><form id="unlock"><h1>Five Strategies</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn" id="enter">Open</button><p id="say" role="alert"></p></form></div>
+<div id="page" hidden>
+<div class="app">
+  <header class="top"><p class="brand">Five Strategies</p><nav id="nav" aria-label="Views"></nav><button class="gear" id="gear" data-view="settings" aria-label="Settings"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+  <div id="notices" aria-live="polite"></div>
+  <main id="main"><h1>Loading…</h1></main>
+</div>
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="toast" role="status" hidden></div>
+</div>
+<script type="application/json" id="data">{"salt": "JbSZpGogCeOhR8yWGDbYpw==", "iv": "5PGywNufxkz/RwG0", "sealed": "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", "rounds": 1000000}</script>
+<script>
+'use strict';
+// The locked page people open with a password uses this same file, read only and without anything you own.
+const SHARED = document.documentElement.hasAttribute('data-shared');
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+let S = null, C = {days: [], series: {}}, view = 'today', pick = null, strat = null, by = 'price', range = 66, text = '';
+
+/* ---- Words and numbers ---- */
+const phone = () => matchMedia('(max-width:920px)').matches;
+const usd = v => v == null ? '–' : '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const signed = v => v == null ? '–' : (v < 0 ? '−' : '+') + usd(Math.abs(v));
+const pc = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + (Math.abs(v) * 100).toFixed(d) + '%';
+const shares = v => v.toLocaleString('en-US', {maximumFractionDigits: 4});
+const tone = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
+const day = d => d ? new Date(d + 'T12:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: d.slice(0, 4) === S.today.slice(0, 4) ? undefined : 'numeric'}) : '–';
+const weekday = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long'});
+const time = d => d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const short = n => (n || 'No strategy').replace(' Strategy', '');
+const span = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const suggest = last => { const q = S.settings.amount / last; return q >= 10 ? Math.round(q) : +q.toFixed(2); };
+const chosen = () => S.settings.strategies;
+
+/* ---- What there is to show: your stocks, the model's stocks and new buys, in one shape ---- */
+const mine = () => S.portfolio.open.map(r => ({key: 'l' + r.id, own: true, id: r.id, t: r.ticker, s: r.strategy, leg: r.leg, date: r.bought, buy: r.price, qty: r.qty, last: r.last, level: r.level, planned: r.planned, status: r.status, sell: r.status === 'SELL', why: r.reason, due: r.sell_on, value: r.value, pnl: r.pnl, pct: r.pct, split: r.split}));
+const has = r => S.portfolio.open.some(o => o.ticker === r.ticker && o.strategy === r.strategy);
+const model = () => S.snapshot.model.map(r => ({key: `m${r.ticker}|${r.strategy}`, t: r.ticker, s: r.strategy, date: r.entry_date, buy: r.entry_price, last: r.close, level: r.level, planned: r.planned, sell: r.status === 'EXIT PENDING', pct: r.pct, held: has(r), why: S.snapshot.signals.find(q => q.action === 'SELL' && q.ticker === r.ticker && q.strategy === r.strategy)?.reason}));
+const buys = () => S.snapshot.signals.filter(r => r.action === 'BUY' && chosen().includes(r.strategy) && !has(r)).map(r => ({key: `b${r.ticker}|${r.strategy}`, fresh: true, t: r.ticker, s: r.strategy, name: r.name, last: r.close, why: r.reason, leg: r.leg, signal: r.signal_date, on: r.execute_on}));
+const find = key => [...mine(), ...model(), ...buys()].find(p => p.key === key);
+const rises = p => ['QUIET DIP', 'REGIME SWITCH'].includes(p.s);
+const left = p => Math.abs(p.level / p.last - 1);
+const lined = p => p.level && p.last;
+const near = (a, b) => (a.sell ? -1 : lined(a) ? left(a) : 9) - (b.sell ? -1 : lined(b) ? left(b) : 9);
+const need = p => p.fresh ? 'Buy' : p.sell ? '<span class="sale">Sell</span>' : p.status === 'CHECK' ? '<span class="sale">Check</span>' : lined(p) ? pc(p.level / p.last - 1) : p.planned ? plural(Math.max(0, span(S.snapshot.as_of, p.planned)), 'day') : '–';
+const when = p => p.fresh || p.sell ? `on ${weekday(S.snapshot.next_session)}` : lined(p) ? 'to the sale' : p.planned ? day(p.planned) : '';
+
+/* ---- The gap chart: price in blue, sell line in amber, the space between them is what is left ---- */
+function series(p, n) {
+  const s = C.series[`${p.t}|${p.s || ''}`]; if (!s) return null;
+  let c = s.c.slice(-n), m = s.m && s.m.slice(-n), d = C.days.slice(-n);
+  if (!m && p.level) m = c.map(() => p.level);
+  if (m && m.at(-1) == null) m = null;
+  let a = c.length; while (a && c[a - 1] != null && (!m || m[a - 1] != null)) a--;  // keep the unbroken run up to today
+  c = c.slice(a); return c.length < 2 ? null : {c, m: m && m.slice(a), d: d.slice(a)};
+}
+const poly = (a, X, Y) => a.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L');
+function mini(p, W = 104, H = 36, n = 44) {
+  const s = series(p, n);
+  if (p.planned && !p.level && p.date) { const all = Math.max(1, span(p.date, p.planned)), x = Math.max(4, Math.min(W - 4, span(p.date, S.snapshot.as_of) / all * W)); return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M2 ${H / 2}H${W - 2}" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/><path d="M2 ${H / 2}H${x}" stroke="var(--price)" stroke-width="5" stroke-linecap="round"/><path d="M${W - 2} ${H / 2 - 9}v18" stroke="var(--sale)" stroke-width="3" stroke-linecap="round"/></svg>`; }
+  if (!s) return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>`;
+  const {c, m} = s, all = [...c, ...(m || [])], a = Math.min(...all), b = Math.max(...all), k = c.length, X = i => i / (k - 1) * (W - 4), Y = v => 3 + (b - v) / (b - a || 1) * (H - 6);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${m ? `<path d="M${poly(c, X, Y)}L${poly([...m].reverse(), i => X(k - 1 - i), Y)}Z" fill="var(--gap)"/><path d="M${poly(m, X, Y)}" fill="none" stroke="var(--sale)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` : ''}<path d="M${poly(c, X, Y)}" fill="none" stroke="var(--price)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function chart(p) {
+  const s = series(p, range); if (!s) return '<p class="soft" style="margin-top:18px">No price history for this stock yet.</p>';
+  const {c, m, d} = s, n = c.length, W = phone() ? innerWidth - 40 : 396, H = 234, bi = p.date ? d.indexOf(p.date) : -1, all = [...c, ...(m || []), ...(bi >= 0 ? [p.buy] : [])], lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo || 1) * .06, R = 68;
+  const X = i => i / (n - 1) * (W - R), Y = v => 12 + (hi + pad - v) / (hi - lo + 2 * pad || 1) * (H - 44), y1 = Y(c.at(-1));
+  let t1 = y1, t2 = m ? Y(m.at(-1)) : 0; if (m && Math.abs(t1 - t2) < 17) { const mid = (t1 + t2) / 2, g = t1 <= t2 ? -9 : 9; t1 = mid + g; t2 = mid - g; }
+  return `<div class="chart" tabindex="0" role="img" data-w="${W - R}" aria-label="${esc(p.t)} closing price from ${day(d[0])} to ${day(d.at(-1))}, now ${usd(c.at(-1))}${m ? `, sell line at ${usd(m.at(-1))}` : ''}. Use the arrow keys to read each day."><svg width="${W}" height="${H}">
+  ${m ? `<path class="gapfill" d="M${poly(c, X, Y)}L${poly([...m].reverse(), i => X(n - 1 - i), Y)}Z" fill="var(--gap)"/><path d="M${poly(m, X, Y)}" fill="none" stroke="var(--sale)" stroke-width="2"/>` : ''}
+  <path class="price" d="M${poly(c, X, Y)}" fill="none" stroke="var(--price)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${bi >= 0 ? `<circle cx="${X(bi)}" cy="${Y(p.buy)}" r="6" fill="var(--pane)" stroke="var(--ink)" stroke-width="2.5"/>` : ''}<circle cx="${X(n - 1)}" cy="${y1}" r="5" fill="var(--price)" stroke="var(--pane)" stroke-width="2"/>
+  <text x="${W - R + 11}" y="${t1 + 4.5}" style="fill:var(--price)">${usd(c.at(-1))}</text>${m ? `<text x="${W - R + 11}" y="${t2 + 4.5}" style="fill:var(--sale)">${usd(m.at(-1))}</text>` : ''}
+  <text x="0" y="${H - 5}">${day(d[0])}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">${day(d.at(-1))}</text><g class="cur" visibility="hidden"><line y1="6" y2="${H - 26}" stroke="var(--soft)"/><circle r="5" fill="var(--price)" stroke="var(--pane)" stroke-width="2"/></g></svg></div>`;
+}
+function scrub(el, i) {
+  const box = el.closest('[data-detail]'), p = find(box.dataset.detail); if (!p) return;
+  const s = series(p, range), g = el.querySelector('.cur'), now = box.querySelector('.now'), sub = box.querySelector('.since');
+  if (i == null) { g.setAttribute('visibility', 'hidden'); now.textContent = usd(p.last); sub.innerHTML = since(p); delete el.dataset.i; return; }
+  i = Math.max(0, Math.min(s.c.length - 1, i)); el.dataset.i = i; const x = i / (s.c.length - 1) * el.dataset.w, y = el.querySelector('.price').getAttribute('d').slice(1).split('L')[i].split(' ')[1];
+  g.setAttribute('visibility', 'visible'); g.children[0].setAttribute('x1', x); g.children[0].setAttribute('x2', x); g.children[1].setAttribute('cx', x); g.children[1].setAttribute('cy', y);
+  now.textContent = usd(s.c[i]); sub.innerHTML = `<span class="soft">${day(s.d[i])}${s.m ? `, sell line ${usd(s.m[i])}` : ''}</span>`;
+}
+
+/* ---- One stock ---- */
+const since = p => p.fresh || p.pct == null ? '<span class="soft">last close</span>' : `<span class="${tone(p.pct)}">${pc(p.pct)}</span> <span class="soft">since ${p.own ? 'you' : 'the model'} bought</span>`;
+function sentence(p) {
+  const x = S.snapshot, stop = p.why ? esc(p.why) + '. ' : '';
+  if (p.fresh) return `<b>${esc(p.name || p.t)}.</b> ${stop}Buy at the open on ${weekday(x.next_session)}.`;
+  if (p.sell) return `<b>${p.level ? 'The gap has closed.' : 'Its time is up.'}</b> ${stop}${p.due && p.due < x.next_session ? `This was due at the open on ${day(p.due)}.` : `Sell at the open on ${weekday(x.next_session)}.`}`;
+  if (p.status === 'CHECK') return `<b>Check this one.</b> ${stop}`;
+  if (p.status === 'UNKNOWN' || p.status === 'UNTRACKED') return stop;
+  if (!lined(p)) return p.planned ? `Sold on a date, not at a price: at the open on ${day(p.planned)}, in ${plural(Math.max(0, span(x.as_of, p.planned)), 'day')}.${p.s === 'Gap Up' ? ' Another jump moves that date.' : ''}` : stop;
+  const move = (left(p) * 100).toFixed(1) + '%', limit = p.planned ? ` It’s sold on ${day(p.planned)} at the latest.` : p.s === 'QUIET DIP' ? ' It also sells after 40 trading days.' : '';
+  return rises(p) ? `Sells after a close above ${usd(p.level)}, a rise of ${move} from here.${p.s === 'QUIET DIP' ? ' The line moves a little every day.' : ''}${limit}` : `Keep holding while it closes above ${usd(p.level)}. A fall of ${move} from here would trigger the sale.`;
+}
+function stockDetail(p) {
+  const s = series(p, range), key = (m, t) => `<span><svg width="16" height="10" aria-hidden="true">${m}</svg>${t}</span>`;
+  return `<div data-detail="${esc(p.key)}"><div class="dh"><div><h2>${esc(p.t)}</h2><p class="soft">${esc(short(p.s))}${p.leg ? `, leg ${p.leg}` : ''}</p></div><div class="r num"><p class="now">${usd(p.last)}</p><p class="small since">${since(p)}</p></div></div>${chart(p)}
+  ${s ? `<div class="under"><div class="key">${key('<path d="M1 5H15" stroke="var(--price)" stroke-width="2.5"/>', 'Price')}${s.m ? key('<path d="M1 5H15" stroke="var(--sale)" stroke-width="2"/>', 'Sell line') : ''}${p.date && s.d.includes(p.date) ? key('<circle cx="8" cy="5" r="3.8" fill="none" stroke="var(--ink)" stroke-width="2.2"/>', 'Bought') : ''}</div><div class="seg" role="group" aria-label="Chart length">${[[22, '1M'], [66, '3M'], [126, '6M']].map(([n, t]) => `<button data-range="${n}" aria-pressed="${n === range}">${t}</button>`).join('')}</div></div>` : ''}
+  <p class="say ${p.sell || p.status === 'CHECK' ? 'now' : ''}">${sentence(p)}</p>
+  <dl>${p.fresh ? SHARED ? '' : `<dt>For ${usd(S.settings.amount).replace('.00', '')}</dt><dd>about ${shares(suggest(p.last))} shares</dd>` : `<dt>${p.own ? 'You bought' : 'The model bought'}</dt><dd>${day(p.date)} at ${usd(p.buy)}</dd>`}${p.own ? `<dt>Your ${shares(p.qty)} shares${p.split ? ', adjusted for a split' : ''}</dt><dd>${usd(p.value)}</dd>${p.pnl == null ? '' : `<dt>${p.pnl < 0 ? 'Loss' : 'Gain'} so far</dt><dd class="${tone(p.pnl)}">${signed(p.pnl)}</dd>`}` : ''}</dl>
+  ${SHARED ? '' : `<button class="btn ${p.fresh || (p.own && p.sell) ? '' : 'alt'}" data-form="${p.own ? 'sell' : 'buy'}" data-key="${esc(p.key)}">${p.own ? 'Record a sale' : 'Record a buy'}</button>${p.own ? `<button class="text" style="margin-top:10px" data-remove="lot" data-id="${p.id}" data-name="your ${esc(p.t)} buy">Remove this record</button>` : ''}`}</div>`;
+}
+
+/* ---- One strategy ---- */
+const RULES = {
+  'REGIME SWITCH': ['A strong stock drops sharply in a week while the whole market dips.', 'After 10 trading days. In a weak market, at +5% or after 20 trading days.'],
+  'Gap Up': ['A stock opens at least 3% higher on four times its usual volume, while the Nasdaq-100 is above its 200-day average.', 'After 250 trading days, about a year. Another jump like it starts the count again.'],
+  'QUIET DIP': ['A stock closes at least 12% below its 20-day average without unusual volume.', 'When it closes back above that average, or after 40 trading days.'],
+  'Micho Strategy': ['A past leader settles quietly just above its rising 150-day average.', 'When it closes more than 10% below that average.'],
+  '50/150 Strategy': ['A stock that rose 30% within 25 days goes quiet above its long-term average, and several others do the same.', 'When it closes more than 10% below its 150-day average.']};
+function stats(n) { const a = S.snapshot.summaries[n]?.average_return_pct, r = (S.snapshot.trades[n] || []).map(t => t.return).filter(v => v != null); return {n, r, avg: a == null ? null : a / 100, won: r.filter(v => v > 0).length}; }
+const median = r => { const s = [...r].sort((a, b) => a - b), k = s.length >> 1; return !s.length ? null : s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+function hist(r, W, H, axis) {
+  if (!r.length) return axis ? '<p class="soft">No trades yet this year.</p>' : ''; const b = Array(20).fill(0); r.forEach(v => b[Math.max(0, Math.min(19, Math.floor((v + .5) / .05 + 1e-9)))]++); const top = Math.max(...b), w = W / 20;
+  const label = i => i === 0 ? '−45% or worse' : i === 19 ? '+45% or more' : `${pc(i * .05 - .5, 0)} to ${pc(i * .05 - .45, 0)}`;
+  return `<svg viewBox="0 0 ${W} ${H + (axis ? 22 : 1)}" ${axis ? `role="img" aria-label="${r.length} trades by result, from big losses on the left to big gains on the right"` : 'aria-hidden="true"'}>${b.map((c, i) => c ? `<rect x="${(i * w + 1).toFixed(1)}" y="${(H - c / top * H).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${(c / top * H).toFixed(1)}" rx="${axis ? 3 : 1.5}" fill="var(${i < 10 ? '--down' : '--up'})"><title>${plural(c, 'trade')}, ${label(i)}</title></rect>` : '').join('')}<path d="M0 ${H + .5}H${W}" stroke="var(--line)"/>${axis ? `<text x="0" y="${H + 18}">−50%${r.some(v => v < -.5) ? ' or worse' : ''}</text><text x="${W / 2}" y="${H + 18}" text-anchor="middle">0</text><text x="${W}" y="${H + 18}" text-anchor="end">+50%${r.some(v => v >= .5) ? ' or more' : ''}</text>` : ''}</svg>`;
+}
+function caution({r, avg}) {
+  if (avg == null || r.length < 2) return ''; const best = Math.max(...r), rest = (avg * r.length - best) / (r.length - 1);
+  if (avg > 0 && rest < avg / 2) return `One trade made ${pc(best, 0)}. Without it, the average would be ${pc(rest)}.`;
+  if (r.length < 25) return `Only ${plural(r.length, 'trade')} so far, so read this result with care.`;
+  return avg > 0 && median(r) > avg * 2 ? 'Most trades win a little, and a few big losses pull the average down.' : '';
+}
+function stratDetail(n) {
+  const x = S.snapshot, s = stats(n), held = model().filter(p => p.s === n).sort((a, b) => lined(a) || a.sell ? near(a, b) : (a.planned || '').localeCompare(b.planned || '')), c = caution(s), also = (x.also || []).filter(a => a.strategy === n), past = S.history.filter(q => q.strategy === n), mid = median(s.r), trades = [...(x.trades[n] || [])].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+  return `<div data-detail=""><div class="dh"><h2>${esc(short(n))}</h2></div><div class="big">${hist(s.r, 396, 110, true)}</div>
+  ${s.r.length ? `<div class="trio num"><div><b class="${tone(s.avg)}">${pc(s.avg)}</b><span class="soft small">average trade</span></div><div><b class="${tone(mid)}">${pc(mid)}</b><span class="soft small">middle trade</span></div><div><b>${s.won} of ${s.r.length}</b><span class="soft small">made money</span></div></div>` : ''}${c ? `<p class="say">${c}</p>` : ''}
+  ${RULES[n] ? `<h3>When it buys</h3><p>${RULES[n][0]}</p><h3>When it sells</h3><p>${RULES[n][1]}</p><p class="soft small" style="margin-top:10px">The main conditions, in short.</p>` : ''}
+  <h3>Holding now</h3>${held.length ? held.slice(0, 5).map(rowOf).join('') : '<p class="soft">Nothing at the moment.</p>'}${held.length > 5 ? `<details style="margin-top:0"><summary>${held.length - 5} more</summary>${held.slice(5).map(rowOf).join('')}</details>` : ''}
+  ${also.length ? `<p class="soft small" style="margin-top:12px">Still meets the buy rules, but already held: ${also.map(a => esc(a.ticker)).join(', ')}.</p>` : ''}
+  <details><summary>All ${plural(trades.length, 'trade')} this year</summary>${trades.map(t => `<div class="row trade"><b>${esc(t.ticker)}</b><span class="mid">${day(t.entry_date)} at ${usd(t.entry_price)}<br>${t.status === 'CLOSED' ? `sold ${day(t.sell_date)} at ${usd(t.sell_price)}` : 'still open'}</span><b class="r num ${tone(t.return)}">${pc(t.return)}</b></div>`).join('')}</details>
+  <details><summary>Past signals (${past.length})</summary>${past.map(q => `<div class="row trade"><b>${esc(q.ticker)}</b><span class="mid">${esc(q.reason)}</span><span class="r small"><b>${q.action === 'BUY' ? 'Buy' : 'Sell'}</b><br><span class="soft">${day(q.signal_date)}</span></span></div>`).join('')}</details></div>`;
+}
+
+/* ---- Screens ---- */
+const rowOf = p => `<button class="row" data-pick="${esc(p.key)}" aria-pressed="${pick === p.key}"><span><b>${esc(p.t)}</b><br><span class="soft small">${esc(short(p.s))}</span></span>${mini(p)}<span class="r num"><b>${need(p)}</b><br><span class="small soft">${when(p)}</span></span></button>`;
+const jobs = () => [...(SHARED ? model().filter(p => p.sell && chosen().includes(p.s)) : mine().filter(p => p.sell || p.status === 'CHECK')), ...buys()];
+const waits = () => (S.snapshot.pending || []).filter(r => chosen().includes(r.strategy) && !has(r));
+const dropped = () => (S.snapshot.confirmation?.results || []).filter(r => r.outcome === 'CANCELLED' && chosen().includes(r.strategy));
+function waiting() {
+  const w = waits(), c = S.snapshot.confirmation, off = dropped(), opened = S.schedule && new Date(S.schedule.open) < Date.now(), at = S.schedule && time(new Date(new Date(S.schedule.open) - 18e5));
+  if (!w.length && !off.length) return '';
+  const why = opened ? 'The market opened before these could be verified, so they were not confirmed as buys.' : `These pass their strategy’s rules, but the proof for ${day(S.snapshot.as_of)} isn’t complete yet. ${c ? `Last checked at ${time(new Date(c.checked))}.` : `The next check is at ${at}.`}`;
+  return `<div class="sec"><div><h2>${w.length ? 'Waiting, not a buy yet' : 'Cancelled before the open'}</h2><p class="soft small">${w.length ? why : 'The full check removed these from the selection.'}</p></div></div>${w.map(r => `<div class="row wait"><span><b>${esc(r.ticker)}</b> <span class="soft small">${esc(short(r.strategy))}</span><br><span class="soft small">${esc(r.reason)}</span></span><span class="r num"><b>${usd(r.close)}</b><br><span class="small soft">last close</span></span></div>`).join('')}${off.map(r => `<div class="row trade"><b>${esc(r.ticker)}</b><span class="mid">${esc(short(r.strategy))}</span><span class="r soft">Cancelled</span></div>`).join('')}`;
+}
+const done = () => SHARED ? [] : [...S.portfolio.closed.filter(r => r.sold > S.snapshot.as_of).map(r => `Sold ${shares(r.qty)} ${esc(r.ticker)} at ${usd(r.sell_price)}`), ...S.portfolio.open.filter(r => r.bought > S.snapshot.as_of).map(r => `Bought ${shares(r.qty)} ${esc(r.ticker)} at ${usd(r.price)}`)];
+function schedule() {
+  if (!S.schedule) return ''; const open = new Date(S.schedule.open), check = new Date(S.schedule.check), now = Date.now(); if (check < now) return '';
+  const list = [...(waits().length || S.delivery?.phone && S.settings.notify ? [[new Date(open - 18e5), waits().length ? 'Final check of waiting buys' : 'Reminder, if needed']] : []), [open, 'US market opens'], [check, SHARED ? 'Next update' : S.settings.notify ? 'Next check and alert' : 'Next check']], k = list.findIndex(e => e[0] > now);
+  return `<ol class="next" style="grid-template-columns:repeat(${list.length},1fr)">${list.map(([d, what], i) => { const h = Math.floor((d - now) / 36e5); return `<li class="${i === k ? 'on' : ''}"><b class="num">${d.toLocaleDateString('en-GB', {weekday: 'short'})} ${time(d)}</b>${what}${i === k ? `<br>in ${h >= 48 ? Math.floor(h / 24) + ' days' : h >= 1 ? h + ' h' : 'under an hour'}` : ''}</li>`; }).join('')}</ol>`;
+}
+function today() {
+  const x = S.snapshot, js = jobs(), n = js.length, fin = done(), on = `on ${weekday(x.next_session)}`, opened = S.schedule && new Date(S.schedule.open) < Date.now(), verb = p => p.fresh ? 'Buy' : p.sell ? 'Sell' : 'Check';
+  const free = model().filter(p => chosen().includes(p.s) && !p.held), selling = SHARED ? [] : free.filter(p => p.sell), list = free.filter(p => !p.sell && (by === 'price' ? lined(p) : !p.level && p.planned)).sort((a, b) => by === 'price' ? near(a, b) : a.planned.localeCompare(b.planned)).slice(0, 6);
+  const h1 = n === 1 ? `${verb(js[0])} ${esc(js[0].t)} ${on}` : n ? `${n} ${SHARED ? 'signals' : 'things to do'} ${on}` : fin.length ? `All done for ${weekday(x.next_session)}` : `Nothing to ${SHARED ? 'buy or sell' : 'do'} ${on}`;
+  const sub = SHARED ? `From closing prices on ${day(x.as_of)}.` : n ? opened ? 'The market has opened. Record what you traded here.' : 'Place the order with your broker any time before the market opens, then record it here.' : fin.length ? 'Everything is recorded.' : mine().length ? 'None of your stocks has reached its sell rule, and there’s nothing new to buy.' : 'You haven’t recorded any stocks, and there’s nothing new to buy.';
+  return `<h1>${h1}</h1><p>${sub}</p>${schedule()}
+  ${js.map(p => `<section class="job"><div class="h"><div><p class="verb">${verb(p)} ${esc(p.t)}</p><p class="soft">${p.own ? `${plural(+p.qty.toFixed(4), 'share')}, ` : p.fresh && !SHARED ? `About ${shares(suggest(p.last))} shares, ` : ''}${esc(short(p.s))}</p></div><div class="r num"><p class="last">${usd(p.last)}</p><p class="small soft">last close</p></div></div>${series(p, 66) ? `<button class="wide" data-pick="${esc(p.key)}" aria-label="Open the ${esc(p.t)} chart">${mini({...p, planned: null}, 480, 84, 66)}</button>` : ''}<p class="plain">${sentence(p)}</p><footer>${SHARED ? '' : `<button class="btn" data-form="${p.own ? 'sell' : 'buy'}" data-key="${esc(p.key)}">${p.own ? 'I sold it' : 'I bought it'}</button>`}<button class="btn alt" data-pick="${esc(p.key)}">See the chart</button></footer></section>`).join('')}
+  ${waiting()}
+  ${fin.map(t => `<div class="done"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--up)"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p>${t}</p></div>`).join('')}
+  ${selling.length ? `<div class="sec"><div><h2>The model is selling</h2><p class="soft small">Only matters if you own them.</p></div></div>${selling.map(rowOf).join('')}` : ''}
+  ${chosen().length ? `<div class="sec"><h2>Next to sell</h2><div class="seg" role="group" aria-label="Show">${[['price', 'By price'], ['date', 'By date']].map(([k, t]) => `<button data-by="${k}" aria-pressed="${by === k}">${t}</button>`).join('')}</div></div>${list.map(rowOf).join('') || '<p class="soft">None from the strategies you follow.</p>'}` : `<p style="margin-top:36px">${SHARED ? 'No strategy is switched on.' : 'You’re not following any strategy.'} <button class="link" data-view="strategies">Choose one</button></p>`}`;
+}
+function gainChart(own) {
+  const k = own.map(p => ({p, s: C.series[`${p.t}|${p.s || ''}`]})), first = own.map(p => p.date).sort()[0], from = Math.max(0, C.days.findIndex(d => d >= first)); if (k.some(q => !q.s) || !C.days.some(d => d >= first)) return '';
+  const ds = C.days.slice(from), v = ds.map((d, i) => k.reduce((a, {p, s}) => a + (d >= p.date && s.c[from + i] != null ? p.qty * (s.c[from + i] - p.buy) : 0), 0)); if (v.length < 5) return '';
+  const W = 560, H = 104, lo = Math.min(0, ...v), hi = Math.max(0, ...v), X = i => i / (v.length - 1) * W, Y = q => 6 + (hi - q) / (hi - lo || 1) * (H - 12);
+  return `<div class="gain"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="display:block;width:100%;height:104px" role="img" aria-label="Gain or loss on the stocks you own since ${day(ds[0])}"><path d="M0 ${Y(0)}H${W}" stroke="var(--soft)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/><path d="M0 ${Y(0)}L${poly(v, X, Y)}L${W} ${Y(0)}Z" fill="var(--gap)"/><path d="M${poly(v, X, Y)}" fill="none" stroke="var(--price)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><p class="small soft" style="display:flex;justify-content:space-between;margin-top:6px"><span>${day(ds[0])}</span><span>dotted line: no gain or loss</span><span>${day(ds.at(-1))}</span></p></div>`;
+}
+function stocks() {
+  const own = mine().sort((a, b) => near(a, b) || (a.planned || '9').localeCompare(b.planned || '9')), closed = S.portfolio.closed, real = closed.reduce((a, r) => a + r.pnl, 0), add = '<button class="btn alt" data-form="buy">Record a buy</button>', sum = f => own.reduce((a, p) => a + (p[f] || 0), 0);
+  const past = closed.length ? `<div class="sec"><h2>Sold</h2><p class="num"><span class="${tone(real)}">${signed(real)}</span> <span class="soft">in all</span></p></div>${closed.map(r => `<div class="row trade"><span><b>${esc(r.ticker)}</b><br><span class="soft small">${shares(r.qty)} shares, ${day(r.sold)} at ${usd(r.sell_price)}</span></span><button class="text" data-remove="sale" data-id="${r.id}" data-name="this ${esc(r.ticker)} sale">Remove</button><span class="r num"><b class="${tone(r.pct)}">${pc(r.pct)}</b><br><span class="small soft">${signed(r.pnl)}</span></span></div>`).join('')}` : '';
+  if (!own.length) return `<h1>${closed.length ? 'You own nothing right now' : 'Your stocks go here'}</h1><p style="margin-bottom:24px">Record a stock when you buy it. It’s checked after every trading day against its sell rule, and you’re told when it’s time to sell.</p>${add}${past}`;
+  return `<h1 class="num">${usd(sum('value'))}</h1><p><span class="${tone(sum('pnl'))}">${signed(sum('pnl'))}</span> on ${plural(own.length, 'stock')}</p>${gainChart(own)}
+  <div class="sec"><h2>Closest to selling first</h2>${phone() ? '' : add}</div>${own.map(p => `<button class="row own" data-pick="${esc(p.key)}" aria-pressed="${pick === p.key}"><span><b>${esc(p.t)}</b><br><span class="small ${p.sell || p.status === 'CHECK' ? 'sale' : 'soft'}">${p.sell ? `Sell ${weekday(S.snapshot.next_session)}` : p.status === 'CHECK' ? 'Check with your broker' : lined(p) ? `Sells if ${rises(p) ? 'up' : 'down'} ${(left(p) * 100).toFixed(1)}%` : p.planned ? `Sells ${day(p.planned)}` : 'No sell rule'}</span></span>${mini(p, 150, 44)}<span class="r num"><b class="${tone(p.pct)}">${pc(p.pct)}</b><br><span class="small soft">${p.pnl == null ? '' : signed(p.pnl).replace(/\.\d\d$/, '')}</span></span></button>`).join('')}${phone() ? `<div style="margin-top:22px;display:grid">${add}</div>` : ''}${past}`;
+}
+function strategies() {
+  return `<h1>Strategies</h1><p>${SHARED ? 'Switch a strategy off to hide it on this page.' : `What you follow here decides your alerts${S.delivery ? ', your emails and your online page' : ''}. Stocks you own are always watched.`}</p><div style="margin-top:30px">${S.strategies.map(stats).sort((a, b) => (b.avg ?? -9) - (a.avg ?? -9)).map(s => { const on = chosen().includes(s.n); return `<div class="st ${on ? '' : 'off'}" data-on="${strat === s.n}"><button class="open" data-strategy="${esc(s.n)}"><b>${esc(short(s.n))}</b><br><span class="soft small">${s.r.length ? `${s.won} of ${s.r.length} made money` : 'No trades yet'}</span></button><span class="mini">${hist(s.r, 132, 43)}</span><span class="avg num ${tone(s.avg)}">${pc(s.avg)}</span><input class="sw" type="checkbox" role="switch" aria-label="${SHARED ? 'Show' : 'Follow'} ${esc(short(s.n))}" data-strat="${esc(s.n)}" ${on ? 'checked' : ''}></div>`; }).join('')}</div><p class="soft small" style="border-top:1px solid var(--line);padding-top:14px">Average result per trade in ${S.snapshot.as_of.slice(0, 4)}, from the models, not from real trades. Taxes and currency aren’t included.</p>`;
+}
+function settings() {
+  const x = S.snapshot, d = S.delivery, g = x.gate, blocked = x.candidates.filter(c => c.decision === 'BLOCKED'), row = (t, s, c) => `<div class="set"><div><b>${t}</b><p class="soft small">${s}</p></div>${c}</div>`, val = t => `<span class="soft" style="white-space:nowrap">${t}</span>`, tab = 'in this app’s Configuration tab in Home Assistant';
+  return `<h1>Settings</h1><div style="margin-top:28px">${row('<label for="amt">Amount per trade ($)</label>', 'Used to suggest how many shares to buy', `<input id="amt" type="number" min="1" inputmode="numeric" value="${S.settings.amount}">`)}
+  ${row('<label for="ntf">Phone alert after each run </label>', d ? d.phone ? 'And again 30 minutes before the US open, if you have something to buy or sell' : `No phone chosen yet. Set it ${tab}.` : 'For the strategies you follow and every stock you own', `<input class="sw" id="ntf" type="checkbox" role="switch" ${S.settings.notify ? 'checked' : ''}>`)}
+  ${d ? row('Email list', d.email ? `${d.email === 1 ? '1 person' : d.email + ' people'}. Signals only, never your own stocks.` : `Add the list and the sending account ${tab}.`, d.email ? '<button class="btn alt" data-mailtest>Send a test</button>' : val('Off')) : ''}
+  ${d && 'shared' in d ? row('Online page', `${d.shared ? 'Locked with your password. It updates after each check and when you change your strategies.' : 'Not online.'} It never shows your own stocks. <a href="shared-page" target="_blank" rel="noopener" style="color:var(--price)">Preview it</a>`, val(d.shared ? 'On' : 'Off')) : ''}
+  ${row('Prices', `Closing prices from ${day(x.as_of)}. New ones are fetched after each trading day.`, `<button class="btn alt" data-run ${S.progress.running ? 'disabled' : ''}>${S.progress.running ? 'Refreshing…' : 'Refresh'}</button>`)}</div>
+  <details><summary>Data checks</summary><ul><li>Last updated ${esc(x.generated.replace('T', ' at '))}.</li><li>S&amp;P 500 list: ${x.members} companies, ${x.membership_ok ? 'verified' : 'not verified'}. ${esc(x.membership_source)}.${x.list_day && x.list_day < x.as_of ? ' New buys need a list from the signal day.' : ''}</li><li>${x.missing.length ? `No price for ${esc(x.missing.join(', '))} on ${day(x.as_of)}.` : `Prices loaded for every company on ${day(x.as_of)}.`}</li><li>REGIME SWITCH: the S&amp;P 500 is ${g.healthy ? 'above' : 'below'} its 200-day average, 5-day change ${pc(g.spy5)}. New buys are ${g.regime_open ? 'possible' : 'off'} today.</li><li>Gap Up: QQQ is ${g.qqq >= g.qqq_ma200 ? 'above' : 'below'} its 200-day average, so new buys are ${g.qqq >= g.qqq_ma200 ? 'possible' : 'off'} today.</li><li>50/150: ${x.breadth} setups in the last 10 trading days. New buys need 5.</li>${blocked.length ? `<li>Blocked because evidence is missing: ${blocked.map(c => `${esc(c.ticker)} (${esc(short(c.strategy))})`).join(', ')}.</li>` : ''}</ul></details>
+  <details><summary>Notes from the strategy engine</summary><ul>${Object.entries(x.issues).flatMap(([n, v]) => v.map(t => `<li>${esc(short(n))}: ${esc(t)}</li>`)).join('') || '<li>None.</li>'}</ul></details>`;
+}
+function notices() {
+  const x = S.snapshot, out = [], p = S.progress;
+  if (p.running) out.push(`<span id="progress">${progress(p)}</span>`); else if (S.last_run && !S.last_run.ok) out.push(`The last refresh failed, so this may be old. Try again in Settings. ${esc(S.last_run.message)}`);
+  if (x && !p.running && x.as_of < S.expected) out.push(`Prices for ${day(S.expected)} are not in yet.`);
+  if (x) { out.push(...x.warnings.map(esc)); if (!x.membership_ok) out.push('New buys wait because the S&amp;P 500 list could not be verified.'); if (x.next_session < S.today) out.push(`The open on ${day(x.next_session)} has passed. These orders are from before it.`); }
+  return out.map(t => `<p class="note">${t}</p>`).join('');
+}
+const progress = p => `${esc(p.step || 'Refreshing prices')}${p.total ? ` (${p.done} of ${p.total})` : ''}…`;
+
+/* ---- Drawing ---- */
+const NAV = {today: ['Today', 'M4.5 12.5l5 5L20 7'], ...(SHARED ? {} : {stocks: ['My stocks', 'M3 17l6-6 4 4 8-9']}), strategies: ['Strategies', 'M5 20v-8M12 20V4M19 20v-5']};
+function side() {
+  if (view === 'settings') return ''; if (view === 'strategies' && !pick) return stratDetail(strat);
+  const first = view === 'stocks' ? mine().sort(near)[0] : jobs()[0] || model().filter(p => chosen().includes(p.s)).sort(near)[0], p = (pick && find(pick)) || first; return p ? stockDetail(p) : '';
+}
+function render() {
+  $('#gear').hidden = SHARED; $('#gear').toggleAttribute('aria-current', view === 'settings');
+  $('#nav').innerHTML = Object.entries(NAV).map(([k, [t, d]]) => `<button data-view="${k}" ${k === view ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${t}</button>`).join('');
+  $('#notices').innerHTML = notices();
+  if (!S.snapshot) { $('#main').innerHTML = '<h1 style="margin-top:36px">Getting the first prices</h1><p>This takes a few minutes.</p>'; return; }
+  if (view === 'strategies' && !strat && !phone()) strat = S.strategies.map(stats).sort((a, b) => (b.avg ?? -9) - (a.avg ?? -9))[0]?.n || null;
+  const d = phone() || (view === 'strategies' && !strat && !pick) ? '' : side(); $('#main').innerHTML = `<div class="cols ${d ? '' : 'one'}"><div>${{today, stocks, strategies, settings}[view]()}</div>${d ? `<aside>${d}</aside>` : ''}</div>`;
+}
+const keep = (sel, fn) => { const y = scrollY; fn(); scrollTo(0, y); if (sel) $(sel)?.focus({preventScroll: true}); };
+const X = '<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>', bar = `<div class="bar"><button type="button" class="x" data-close aria-label="Close">${X}</button></div>`;
+function sheet(html) { $('#dlg').innerHTML = `<div class="sheet">${bar}${html}</div>`; if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg').scrollTop = 0; }
+function toast(msg, undo) { const t = $('#toast'); t.hidden = false; t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`; t.style.paddingRight = undo ? '' : '18px'; if (undo) t.querySelector('button').onclick = () => { t.hidden = true; undo(); }; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 7000); }
+
+/* ---- Talking to the server ---- */
+async function call(path, body) {
+  const r = await fetch(path.slice(1), body === undefined ? {} : {method: 'POST', headers: {'X-Console': '1', 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json(); if (!r.ok) throw new Error(data.error || 'Request failed'); return data;
+}
+async function accept(state) {  // charts are fetched again only when prices or your stocks change
+  const key = [state.snapshot?.generated, ...state.portfolio.open.map(r => r.ticker + r.strategy)].join(); if (state.snapshot && key !== accept.key) { try { C = await call('/api/charts'); accept.key = key; } catch { /* the rest still works without charts; tried again on the next load */ } }
+  const now = JSON.stringify(state); S = state; if (now !== text) { text = now; keep(null, render); }
+}
+const load = async () => accept(await call('/api/state'));
+async function change(path, body, msg, undo) { try { await accept(await call(path, body)); if (msg) toast(msg, undo); return true; } catch (e) { text = ''; keep(null, render); toast(e.message); return false; } }
+
+/* ---- Forms ---- */
+function form(kind, key) {
+  const p = key && find(key), sell = kind === 'sell', date = !sell && p?.on && p.on <= S.today ? p.on : S.today, f = (label, attrs) => `<label class="f">${label}<input ${attrs}></label>`;
+  const pickS = p ? p.s || '' : chosen()[0] || '', known = p?.fresh;
+  $('#dlg').innerHTML = `<form class="sheet" data-kind="${kind}" data-key="${esc(key || '')}">${bar}<h2 style="font-size:28px">${sell ? `Sold ${esc(p.t)}` : p ? `Bought ${esc(p.t)}` : 'Record a buy'}</h2>
+  ${sell || p ? '' : f('Stock ticker', 'name="ticker" required maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="For example AAPL"')}
+  <div class="two">${f('Shares', `name="qty" type="number" step="any" min="0" required inputmode="decimal" value="${sell ? +p.qty.toFixed(6) : p?.last ? suggest(p.last) : ''}"`)}${f('Price per share ($)', `name="price" type="number" step="any" min="0" required inputmode="decimal" placeholder="${p?.last ? 'Last close ' + p.last.toFixed(2) : ''}"`)}</div>
+  ${f(sell ? 'Sell date' : 'Buy date', `name="date" type="date" required value="${date}" max="${S.today}" ${sell ? `min="${p.date}"` : ''}`)}
+  ${sell || known ? '' : `<label class="f">Strategy, which decides when to sell<select name="strategy">${S.strategies.map(n => `<option value="${esc(n)}" ${n === pickS ? 'selected' : ''}>${esc(short(n))}</option>`).join('')}<option value="">None, just track it</option></select></label>`}
+  ${sell ? '' : `<label class="f" data-leg ${pickS === 'REGIME SWITCH' ? '' : 'hidden'}>Market when you bought<select name="leg"><option value="1">Healthy: sell after 10 days (leg 1)</option><option value="2" ${String(p?.leg) === '2' ? 'selected' : ''}>Weak: sell at +5% or after 20 days (leg 2)</option></select></label>`}
+  <details><summary>Add a fee</summary>${f('Fee ($)', 'name="fee" type="number" step="any" min="0" inputmode="decimal"').replace('class="f"', 'class="f" style="margin:0 0 14px"')}</details>
+  <p class="result" role="status"></p><button class="btn" style="margin-top:0">Save</button></form>`;
+  if (!$('#dlg').open) $('#dlg').showModal(); $(`#dlg [name=${p ? 'price' : 'ticker'}]`).focus();
+}
+function confirmRemove(kind, id, name) { sheet(`<h2 style="font-size:26px">Remove ${esc(name)}?</h2><p style="margin-top:12px">This deletes the record from your tracker. It can’t be undone.</p><button class="btn" data-yes="${kind}" data-id="${id}">Remove</button>`); }
+
+document.addEventListener('input', e => {
+  const f = e.target.closest('form[data-kind]'); if (!f) return; if (e.target.name === 'strategy') f.querySelector('[data-leg]').hidden = e.target.value !== 'REGIME SWITCH';
+  const q = +f.qty.value, v = +f.price.value, r = f.querySelector('.result'), p = find(f.dataset.key); if (!q || !v) { r.textContent = ''; return; }
+  const g = f.dataset.kind === 'sell' && q * (v - p.buy); r.innerHTML = f.dataset.kind === 'sell' ? `<b class="${tone(g)}">${signed(g)}</b> <span class="soft">compared with the price you paid</span>` : `<span class="soft">You paid</span> <b>${usd(q * v)}</b>`;
+});
+document.addEventListener('submit', async e => {
+  const f = e.target; if (!f.dataset.kind) return; e.preventDefault(); const p = find(f.dataset.key), sell = f.dataset.kind === 'sell', body = Object.fromEntries(new FormData(f)), btn = f.querySelector('.btn'); btn.disabled = true;
+  if (sell) body.lot = p.id; else if (p) { body.ticker = p.t; if (p.fresh) { body.strategy = p.s; body.signal_date = p.signal; } }
+  try {
+    const old = new Set((sell ? S.portfolio.closed : S.portfolio.open).map(r => r.id)), state = await call(sell ? '/api/sell' : '/api/buy', body), added = (sell ? state.portfolio.closed : state.portfolio.open).find(r => !old.has(r.id));
+    pick = null; $('#dlg').close(); await accept(state);
+    toast(sell ? 'Sale saved' : 'Buy saved', added && (() => change('/api/undo', {kind: sell ? 'sale' : 'lot', id: added.id}, 'Undone')));
+  } catch (err) { if (f.isConnected) f.querySelector('.result').innerHTML = `<span class="down">${esc(err.message)}</span>`; }
+  btn.disabled = false;
+});
+document.addEventListener('click', async e => {
+  if (e.target === $('#dlg')) return $('#dlg').close(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.view) { $('#toast').hidden = true; view = d.view; pick = strat = null; render(); scrollTo(0, 0); $(`#nav [data-view=${view}]`)?.focus({preventScroll: true}); }
+  else if (d.form) form(d.form, d.key); else if ('close' in d) $('#dlg').close();
+  else if (d.pick) { const p = find(d.pick); if (!p) return; pick = d.pick; if (phone()) sheet(stockDetail(p)); else keep(`[data-pick="${CSS.escape(pick)}"]`, render); }
+  else if (d.strategy) { pick = null; strat = d.strategy; if (phone()) sheet(stratDetail(strat)); else keep(`[data-strategy="${CSS.escape(strat)}"]`, render); }
+  else if (d.by) { by = d.by; keep(`[data-by=${by}]`, render); }
+  else if (d.range) { range = +d.range; const box = b.closest('[data-detail]'), host = box.parentElement; box.outerHTML = stockDetail(find(box.dataset.detail)); host.querySelector(`[data-range="${range}"]`)?.focus({preventScroll: true}); }
+  else if (d.remove) confirmRemove(d.remove, +d.id, d.name);
+  else if (d.yes) { b.disabled = true; if (await change('/api/undo', {kind: d.yes, id: +d.id}, 'Removed')) pick = null; $('#dlg').close(); }
+  else if ('mailtest' in d) { const n = S.delivery.email; sheet(`<h2 style="font-size:26px">Send a test email?</h2><p style="margin-top:12px">It goes to ${n === 1 ? 'the one person' : `the ${n} people`} on your email list.</p><button class="btn" data-mailyes>Send</button>`); }
+  else if ('mailyes' in d) { b.disabled = true; b.textContent = 'Sending…'; await change('/api/test-mail', {}, 'Test email sent'); $('#dlg').close(); }
+  else if ('run' in d) { b.disabled = true; try { await call('/api/run', {}); } catch (err) { toast(err.message); } setTimeout(() => load().catch(() => {}), 500); }
+});
+document.addEventListener('change', e => {
+  const n = e.target.dataset.strat, i = e.target;
+  if (n) { const to = i.checked ? S.strategies.filter(q => q === n || chosen().includes(q)) : chosen().filter(q => q !== n), msg = `${i.checked ? SHARED ? 'Showing' : 'Following' : SHARED ? 'Hiding' : 'Stopped following'} ${short(n)}`, again = () => $(`[data-strat="${CSS.escape(n)}"]`)?.focus({preventScroll: true}); if (SHARED) { S.settings.strategies = to; keep(null, render); again(); } else change('/api/settings', {strategies: to}, msg).then(again); }
+  else if (i.id === 'amt') change('/api/settings', {amount: i.value}, 'Amount saved'); else if (i.id === 'ntf') change('/api/settings', {notify: i.checked}, 'Saved');
+});
+$('#dlg').addEventListener('close', () => { if ($('#dlg').open) return; $('#dlg').innerHTML = ''; if (phone()) pick = strat = null; });
+let live = null;
+document.addEventListener('pointermove', e => { const c = e.target.closest?.('.chart'); if (live && live !== c) { if (live.isConnected) scrub(live); live = null; } if (c) { live = c; const n = c.querySelector('.price').getAttribute('d').split('L').length; scrub(c, Math.round((e.clientX - c.getBoundingClientRect().left) / c.dataset.w * (n - 1))); } });
+document.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && live) { if (live.isConnected) scrub(live); live = null; } });
+document.addEventListener('keydown', e => { const c = e.target.closest?.('.chart'), k = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (c && k) { e.preventDefault(); scrub(c, ('i' in c.dataset ? +c.dataset.i : 999) + k); } });
+document.addEventListener('focusout', e => { const c = e.target.closest?.('.chart'); if (c?.isConnected) scrub(c); });
+let was = phone(); addEventListener('resize', () => { if (S && phone() !== was) { was = phone(); if ($('#dlg').open && !$('#dlg form')) $('#dlg').close(); render(); } });
+
+if (!SHARED) setInterval(async () => {
+  if (load.busy || document.visibilityState !== 'visible') return; load.busy = true;
+  try {
+    if (S?.progress.running) { const p = await call('/api/progress'); if (p.running) { S.progress = p; if ($('#progress')) $('#progress').innerHTML = progress(p); } else if (!$('#dlg').open) await load(); }
+    else if (!$('#dlg').open && Date.now() - (load.at || 0) > 60000) { load.at = Date.now(); await load(); }
+    if (load.down) { load.down = false; text = ''; await load(); }
+  } catch { load.down = true; $('#notices').innerHTML = `<p class="note">${esc('The app is not answering. Check that Five Strategies is running in Home Assistant.')}</p>`; }
+  load.busy = false;
+}, 1500);
+if (!SHARED) { load.at = Date.now(); load().catch(e => { load.at = 0; $('#notices').innerHTML = `<p class="note">${esc(e.message)}</p>`; }); }
+
+
+const D = JSON.parse($('#data').textContent), bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+function show(x) {
+  S = {...x, today: new Date().toLocaleDateString('en-CA'), settings: {strategies: [...x.strategies]}, portfolio: {open: [], closed: []}, progress: {running: false}, expected: x.snapshot.as_of};
+  C = x.charts;
+  $('#gate').hidden = true; $('#page').hidden = false; render(); scrollTo(0, 0);
+}
+async function unlock(password) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: bytes(D.salt), iterations: D.rounds}, raw, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(D.iv)}, key, bytes(D.sealed))));
+}
+if (D.plain) show(D.plain);
+else {
+  $('#gate').hidden = false; $('#pw').focus();
+  $('#unlock').onsubmit = async e => {
+    e.preventDefault(); $('#enter').disabled = true; $('#enter').textContent = 'Opening…'; $('#say').textContent = '';
+    let x = null;
+    if (!window.crypto?.subtle) $('#say').textContent = 'This page needs a secure (https) address.';
+    else try { x = await unlock($('#pw').value); } catch { $('#say').textContent = 'Wrong password. Try again.'; }
+    $('#enter').disabled = false; $('#enter').textContent = 'Open';
+    if (x) { $('#pw').value = ''; show(x); } else $('#pw').select();
+  };
+}
+</script>
+</body>
+</html>
